@@ -1,8 +1,9 @@
 tcmake
 =======
 
-Author  Timothy C. Arland <tcarland at gmail dot com>
-Version v26.07.04
+Author:  Timothy C. Arland <tcarland at gmail dot com> <br>
+Version: v26.07.04
+
 
 ## Overview
 
@@ -20,6 +21,7 @@ declarative.
 **tcmake** provides an *include* hierarchy of CMake modules that define the
 platform environment, the dependencies, and the build rules used by the
 projects within the build system.
+
 
 ## Layout (TCMAKE_PROJECT)
 
@@ -47,6 +49,7 @@ any custom option overrides (such as `TCMAKE_CXX_STANDARD`).
   project/                   # a sub-project (e.g. a program)
   CMakeLists.txt             # optional top-level aggregator
 ```
+
 
 ## Usage
 
@@ -124,6 +127,7 @@ The module hierarchy under `cmake/` includes the following files:
   interface and accumulated requirements automatically. Counterpart to
   `tcamake_autodepend`. Should not normally need modification.
 
+
 ## Public API
 
 | Function | Purpose |
@@ -135,11 +139,12 @@ The module hierarchy under `cmake/` includes the following files:
 | `tcmake_add_docs([TARGET <t>] [DOXYFILE <f>] [ALL])` | Optional Doxygen documentation target. |
 | `tcmake_apply_requirements(<target> [PUBLIC\|PRIVATE\|INTERFACE] [EXTRA ...])` | Apply accumulated requirements to an existing target. |
 
+
 ## Built-in dependency features
 
 Requestable via `tcmake_require(...)`: `PTHREADS`, `LIBDL`, `LIBRT`,
 `SOCKET`, `ZLIB`, `LZ4`, `OPENSSL`, `LIBCURL`, `LIBXML2`, `LIBPCAP`,
-`NCURSES` / `LIBPANEL`, `MYSQL`, `LIBPQXX`, `NET_SNMP`, `RDKAFKA`, `TAGLIB`.
+`NCURSES` / `LIBPANEL`, `MYSQL`, `LIBPQXX`, `NET_SNMP`, `RDKAFKA`, `TAGLIB`. <br>
 Additional or site-specific dependencies are added by editing
 `_tcmake_apply_feature` in `cmake/tcmake_depends.cmake` or by registering an
 in-workspace library with `tcmake_workspace_library()`.
