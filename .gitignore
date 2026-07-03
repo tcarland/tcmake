@@ -1,0 +1,23 @@
+# build directories
+build/
+build-*/
+out/
+
+# cmake cruft
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+Testing/
+
+# editor / os
+*.sw*
+*~
+.DS_Store
+
+# archives
+*.gz
+*.tgz
+*.zip
+*.rpm

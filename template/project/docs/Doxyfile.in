@@ -1,0 +1,18 @@
+# Doxyfile template for tcmake (processed with configure_file @ONLY).
+#
+# Placeholders below are substituted by tcmake_add_docs():
+#   @PROJECT_NAME@    -> the CMake project() name
+#   @PROJECT_VERSION@ -> the CMake project() version
+#
+PROJECT_NAME           = "@PROJECT_NAME@"
+PROJECT_NUMBER         = "@PROJECT_VERSION@"
+OUTPUT_DIRECTORY       = docs
+INPUT                  = include src
+RECURSIVE              = YES
+FILE_PATTERNS          = *.h *.hpp *.hh *.c *.cc *.cpp
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = NO
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
