@@ -242,7 +242,8 @@ endfunction()
 # blocks in tcamake_depends. They are inert until requested via
 # tcmake_require(<NAME>). Uncomment / edit as needed for your workspace.
 # --------------------------------------------------------------------------
-# tcmake_workspace_library(NAME tcanetpp LIB tcanetpp)
-# tcmake_workspace_library(NAME tcaxmlpp LIB tcaxmlpp)
-# tcmake_workspace_library(NAME tcasqlpp LIB tcasqlpp)
-# tcmake_workspace_library(NAME hexes    LIB hexes    SUBDIR libhexes)
+tcmake_workspace_library(NAME tcanetpp LIB tcanetpp)
+tcmake_workspace_library(NAME tcajson  LIB tcajson)
+tcmake_workspace_library(NAME tcaxmlpp LIB tcaxmlpp)
+tcmake_workspace_library(NAME tcasqlpp LIB tcasqlpp)
+tcmake_workspace_library(NAME hexes    LIB hexes    SUBDIR libhexes)
