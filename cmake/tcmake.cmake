@@ -41,7 +41,7 @@
 #
 include_guard(GLOBAL)
 
-set(TCMAKE_VERSION "v26.07.03")
+set(TCMAKE_VERSION "v26.07.04")
 
 # --------------------------------------------------------------------------
 # Resolve TCMAKE_HOME: the root of this build environment. It is the parent
