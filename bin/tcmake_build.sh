@@ -8,7 +8,7 @@
 #   TCMAKE_PROJECT the same way the CMake modules do.
 #
 PNAME=${0##*/}
-AUTHOR="tcarland@gmail.com"
+AUTHOR="Timothy C. Arland <tcarland at gmail dot com>"
 
 BUILD_DIR="${TCMAKE_BUILD_DIR:-build}"
 BUILD_TYPE="${TCMAKE_BUILD_TYPE:-Release}"

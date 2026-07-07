@@ -88,11 +88,34 @@ function(_tcmake_apply_workspace_library target KEY scope)
     get_property(_incsub GLOBAL PROPERTY "TCMAKE_WSLIB_${KEY}_INCSUB")
     get_property(_sysinc GLOBAL PROPERTY "TCMAKE_WSLIB_${KEY}_SYSINC")
 
-    set(_home "${TCMAKE_PROJECT}/${_subdir}")
-    if(EXISTS "${_home}")
+    # Candidate workspace roots to search for the sibling repository, in
+    # priority order. The consuming project's own location is the most
+    # reliable anchor for locating sibling source repositories, so search it
+    # alongside the tcmake-derived TCMAKE_PROJECT before giving up to /usr.
+    set(_roots
+        "${TCMAKE_PROJECT}"
+        "${CMAKE_SOURCE_DIR}/.."
+        "${PROJECT_SOURCE_DIR}/..")
+    list(REMOVE_DUPLICATES _roots)
+
+    set(_home "")
+    foreach(_root IN LISTS _roots)
+        get_filename_component(_cand "${_root}/${_subdir}" ABSOLUTE)
+        if(EXISTS "${_cand}")
+            set(_home "${_cand}")
+            break()
+        endif()
+    endforeach()
+
+    if(_home)
         target_include_directories(${target} ${scope} "${_home}/${_incsub}")
         target_link_directories(${target} ${scope} "${_home}/lib")
+        message(STATUS "tcmake: workspace library '${_lib}' -> ${_home}/${_incsub}")
     else()
+        message(WARNING
+            "tcmake: workspace library '${_lib}' not found under any of "
+            "[${_roots}]; falling back to /usr/include/${_sysinc}. Set "
+            "TCMAKE_PROJECT to your workspace root if this is unintended.")
         target_include_directories(${target} ${scope} "/usr/include/${_sysinc}")
     endif()
     target_link_libraries(${target} ${scope} "${_lib}")

@@ -60,7 +60,11 @@ if(NOT DEFINED TCMAKE_PROJECT)
     if(DEFINED ENV{TCMAKE_PROJECT})
         set(TCMAKE_PROJECT "$ENV{TCMAKE_PROJECT}")
     else()
-        get_filename_component(TCMAKE_PROJECT "${TCMAKE_HOME}/.." ABSOLUTE)
+        # Anchor the workspace root on the *consuming* project rather than on
+        # tcmake's own location. Sibling source repositories (tcanetpp, ...)
+        # live next to the top-level project, which is not necessarily a
+        # sibling of tcmake (e.g. when TCMAKE_HOME points at a shared install).
+        get_filename_component(TCMAKE_PROJECT "${CMAKE_SOURCE_DIR}/.." ABSOLUTE)
     endif()
 endif()
 
