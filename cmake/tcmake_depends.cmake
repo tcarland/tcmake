@@ -109,7 +109,7 @@ function(_tcmake_apply_workspace_library target KEY scope)
 
     if(_home)
         target_include_directories(${target} ${scope} "${_home}/${_incsub}")
-        target_link_directories(${target} ${scope} "${_home}/lib")
+        target_link_directories(${target} ${scope} "${_home}/lib" "${_home}/build/lib")
         message(STATUS "tcmake: workspace library '${_lib}' -> ${_home}/${_incsub}")
     else()
         message(WARNING
@@ -164,6 +164,12 @@ function(_tcmake_apply_feature target feature scope)
     elseif(F STREQUAL "LZ4")
         target_link_libraries(${target} ${scope} lz4)
 
+    elseif(F STREQUAL "LZMA")
+        target_link_libraries(${target} ${scope} lzma)
+
+    elseif(F STREQUAL "ZSTD")
+        target_link_libraries(${target} ${scope} zstd)
+        
     # ---- openssl -------------------------------------------------------
     elseif(F STREQUAL "OPENSSL")
         find_package(OpenSSL REQUIRED)
@@ -270,3 +276,4 @@ tcmake_workspace_library(NAME tcajson  LIB tcajson)
 tcmake_workspace_library(NAME tcaxmlpp LIB tcaxmlpp)
 tcmake_workspace_library(NAME tcasqlpp LIB tcasqlpp)
 tcmake_workspace_library(NAME hexes    LIB hexes    SUBDIR libhexes)
+tcmake_workspace_library(NAME trinocpp LIB trino-query SUBDIR trino-cpp SYSTEM_INCLUDE trino-cpp)

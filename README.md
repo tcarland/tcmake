@@ -2,7 +2,7 @@ tcmake
 =======
 
 Author:  Timothy C. Arland <tcarland at gmail dot com> <br>
-Version: v26.07.04
+Version: v26.12.02
 
 
 ## Overview
