@@ -10,6 +10,7 @@
 PNAME=${0##*/}
 AUTHOR="Timothy C. Arland <tcarland at gmail dot com>"
 
+SOURCE_DIR="$(realpath .)"
 BUILD_DIR="${TCMAKE_BUILD_DIR:-build}"
 BUILD_TYPE="${TCMAKE_BUILD_TYPE:-Release}"
 JOBS="${TCMAKE_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
@@ -25,9 +26,8 @@ if [ -z "$TCMAKE_HOME" ]; then
         export TCMAKE_HOME="$(realpath "$(dirname "$0")/..")"
     fi
 fi
-if [ -z "$TCMAKE_PROJECT" ]; then
-    export TCMAKE_PROJECT="$(realpath .)"
-fi
+# TCMAKE_PROJECT is the workspace root (not the project being built); when
+# unset, cmake/tcmake.cmake derives it from the source directory's parent.
 
 usage="
  $PNAME - a cmake build wrapper for the tcmake environment.
@@ -59,18 +59,26 @@ do_config()
     local gen_args=()
     [ -n "$GENERATOR" ] && gen_args=(-G "$GENERATOR")
 
-    cmake -S "$TCMAKE_PROJECT" -B "$BUILD_DIR" \
+    cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" \
         "${gen_args[@]}" \
         -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
         -DTCMAKE_HOME="$TCMAKE_HOME" \
-        -DTCMAKE_PROJECT="$TCMAKE_PROJECT" \
+        ${TCMAKE_PROJECT:+-DTCMAKE_PROJECT="$TCMAKE_PROJECT"} \
         ${TCMAKE_PREFIX:+-DCMAKE_INSTALL_PREFIX="$TCMAKE_PREFIX"} \
         "${args[@]}"
 }
 
+is_configured()
+{
+    [ -f "$BUILD_DIR/CMakeCache.txt" ] || return 1
+    [ -f "$BUILD_DIR/Makefile" ] || [ -f "$BUILD_DIR/build.ninja" ]
+}
+
 do_build()
 {
-    [ -d "$BUILD_DIR" ] || do_config || return $?
+    # Also re-configure after a failed configure, which leaves a build
+    # directory without a generated build system.
+    is_configured || do_config || return $?
     cmake --build "$BUILD_DIR" -j "$JOBS" "$@"
 }
 
@@ -78,7 +86,8 @@ do_show()
 {
     echo ""
     echo "  TCMAKE_HOME     = $TCMAKE_HOME"
-    echo "  TCMAKE_PROJECT  = $TCMAKE_PROJECT"
+    echo "  TCMAKE_PROJECT  = ${TCMAKE_PROJECT:-<derived: parent of source>}"
+    echo "  SOURCE_DIR      = $SOURCE_DIR"
     echo "  BUILD_DIR       = $BUILD_DIR"
     echo "  BUILD_TYPE      = $BUILD_TYPE"
     echo "  JOBS            = $JOBS"
