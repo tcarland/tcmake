@@ -40,7 +40,8 @@ endfunction()
 #                          [LIB <linkname>]
 #                          [SUBDIR <relpath>]        # default: <name>
 #                          [INCLUDE_SUBDIR <relpath>] # default: include
-#                          [SYSTEM_INCLUDE <relpath>])
+#                          [SYSTEM_INCLUDE <relpath>]
+#                          [DEPENDS <feature>...])
 #
 #   Registers an in-workspace (sibling repository) source library so that it
 #   can be requested as a feature. Resolves includes/link dirs relative to
@@ -48,12 +49,17 @@ endfunction()
 #   system prefix. This mirrors the NEED_TCANETPP / NEED_TCAXMLPP idioms in
 #   tcamake_depends.
 #
+#   DEPENDS lists features the library itself needs (other workspace
+#   libraries or built-ins such as LIBCURL). They are applied right after
+#   the library, so static archives link in the right order, and consumers
+#   only need to request the library.
+#
 #   Example:
 #     tcmake_workspace_library(NAME tcanetpp LIB tcanetpp)
 #     tcmake_require(TCANETPP)
 # --------------------------------------------------------------------------
 function(tcmake_workspace_library)
-    cmake_parse_arguments(WL "" "NAME;LIB;SUBDIR;INCLUDE_SUBDIR;SYSTEM_INCLUDE" "" ${ARGN})
+    cmake_parse_arguments(WL "" "NAME;LIB;SUBDIR;INCLUDE_SUBDIR;SYSTEM_INCLUDE" "DEPENDS" ${ARGN})
     if(NOT WL_NAME)
         message(FATAL_ERROR "tcmake_workspace_library: NAME is required")
     endif()
@@ -75,6 +81,7 @@ function(tcmake_workspace_library)
     set_property(GLOBAL PROPERTY "TCMAKE_WSLIB_${_KEY}_SUBDIR"  "${WL_SUBDIR}")
     set_property(GLOBAL PROPERTY "TCMAKE_WSLIB_${_KEY}_INCSUB"  "${WL_INCLUDE_SUBDIR}")
     set_property(GLOBAL PROPERTY "TCMAKE_WSLIB_${_KEY}_SYSINC"  "${WL_SYSTEM_INCLUDE}")
+    set_property(GLOBAL PROPERTY "TCMAKE_WSLIB_${_KEY}_DEPENDS" "${WL_DEPENDS}")
     set_property(GLOBAL PROPERTY "TCMAKE_WSLIB_${_KEY}_DEFINED" TRUE)
 endfunction()
 
@@ -87,6 +94,7 @@ function(_tcmake_apply_workspace_library target KEY scope)
     get_property(_subdir GLOBAL PROPERTY "TCMAKE_WSLIB_${KEY}_SUBDIR")
     get_property(_incsub GLOBAL PROPERTY "TCMAKE_WSLIB_${KEY}_INCSUB")
     get_property(_sysinc GLOBAL PROPERTY "TCMAKE_WSLIB_${KEY}_SYSINC")
+    get_property(_deps   GLOBAL PROPERTY "TCMAKE_WSLIB_${KEY}_DEPENDS")
 
     # Candidate workspace roots to search for the sibling repository, in
     # priority order. The consuming project's own location is the most
@@ -119,6 +127,11 @@ function(_tcmake_apply_workspace_library target KEY scope)
         target_include_directories(${target} ${scope} "/usr/include/${_sysinc}")
     endif()
     target_link_libraries(${target} ${scope} "${_lib}")
+
+    # The library's own dependencies, linked after it (static link order).
+    foreach(_dep IN LISTS _deps)
+        _tcmake_apply_feature(${target} "${_dep}" ${scope})
+    endforeach()
 endfunction()
 
 # --------------------------------------------------------------------------
@@ -276,4 +289,5 @@ tcmake_workspace_library(NAME tcajson  LIB tcajson)
 tcmake_workspace_library(NAME tcaxmlpp LIB tcaxmlpp)
 tcmake_workspace_library(NAME tcasqlpp LIB tcasqlpp)
 tcmake_workspace_library(NAME hexes    LIB hexes    SUBDIR libhexes)
-tcmake_workspace_library(NAME trinocpp LIB trino-query SUBDIR trino-cpp SYSTEM_INCLUDE trino-cpp)
+tcmake_workspace_library(NAME trinocpp LIB trino-query SUBDIR trino-cpp SYSTEM_INCLUDE trinoquery
+                         DEPENDS TCAJSON LIBCURL)

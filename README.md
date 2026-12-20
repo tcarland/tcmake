@@ -2,7 +2,7 @@ tcmake
 =======
 
 Author:  Timothy C. Arland <tcarland at gmail dot com> <br>
-Version: v26.12.02
+Version: v26.12.20
 
 
 ## Overview
@@ -135,7 +135,7 @@ The module hierarchy under `cmake/` includes the following files:
 | `tcmake_require(<FEATURE>...)` | Register dependency features applied to all subsequent tcmake targets. |
 | `tcmake_add_executable(<name> SOURCES ... [INCLUDES] [DEFINES] [OPTIONS] [LIBS] [REQUIRES] [INSTALL])` | Declare a program. |
 | `tcmake_add_library(<name> SOURCES ... [TYPE STATIC\|SHARED\|BOTH] [PUBLIC_INCLUDES] [PRIVATE_INCLUDES] [DEFINES] [LIBS] [REQUIRES] [VERSION] [SOVERSION] [INSTALL] [EXPORT])` | Declare a library. |
-| `tcmake_workspace_library(NAME <n> [LIB <l>] [SUBDIR <p>] ...)` | Register an in-workspace sibling source library as a requestable feature. |
+| `tcmake_workspace_library(NAME <n> [LIB <l>] [SUBDIR <p>] ... [DEPENDS <feature>...])` | Register an in-workspace sibling source library as a requestable feature. `DEPENDS` features are linked after it. |
 | `tcmake_add_docs([TARGET <t>] [DOXYFILE <f>] [ALL])` | Optional Doxygen documentation target. |
 | `tcmake_apply_requirements(<target> [PUBLIC\|PRIVATE\|INTERFACE] [EXTRA ...])` | Apply accumulated requirements to an existing target. |
 
