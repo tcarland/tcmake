@@ -1,6 +1,6 @@
 # tcmake/cmake/tcmake.cmake
 #
-# Copyright(c) 2002-2026 Timothy C. Arland <tcarland@gmail.com>
+# Copyright(c) 2002-2027 Timothy C. Arland <tcarland@gmail.com>
 #
 #   A complete CMake build environment for including platform
 # dependencies and reusable build rules.
@@ -41,7 +41,7 @@
 #
 include_guard(GLOBAL)
 
-set(TCMAKE_VERSION "v26.12.20")
+set(TCMAKE_VERSION "v27.01.01")
 
 # --------------------------------------------------------------------------
 # Resolve TCMAKE_HOME: the root of this build environment. It is the parent

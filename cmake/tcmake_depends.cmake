@@ -250,6 +250,24 @@ function(_tcmake_apply_feature target feature scope)
                 "register it with tcmake_workspace_library().")
         endif()
     endif()
+
+    # ---- libmagic (via pkg-config) -----------------------------------
+    elseif(F STREQUAL "LIBMAGIC")
+        find_package(PkgConfig REQUIRED)
+        pkg_check_modules(LIBMAGIC REQUIRED IMPORTED_TARGET LIBMAGIC)
+        target_link_libraries(${target} ${scope} PkgConfig::LIBMAGIC)
+
+    else()
+        get_property(_isws GLOBAL PROPERTY "TCMAKE_WSLIB_${F}_DEFINED")
+        if(_isws)
+            _tcmake_apply_workspace_library(${target} ${F} ${scope})
+        else()
+            message(FATAL_ERROR
+                "tcmake: unknown dependency feature '${feature}'. "
+                "Add it to _tcmake_apply_feature in tcmake_depends.cmake or "
+                "register it with tcmake_workspace_library().")
+        endif()
+    endif()
 endfunction()
 
 # --------------------------------------------------------------------------
